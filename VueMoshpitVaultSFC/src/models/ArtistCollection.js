@@ -118,4 +118,27 @@ export class ArtistCollection {
             this.artists.splice(index, 1);
         }
     }
+    /**
+     * filters past concerts by artist name or venue name
+     * @param {string} keyword the search term entered by the user
+     * @returns {Concert[]} an array of concerts matching the keyword
+     */
+    filterConcerts(keyword) {
+        //checks if the artist name or venue name contains the keyword regardless of capitalization
+        return this.allPastConcerts().filter(concert =>
+            concert.artistName().toLowerCase().includes(keyword.toLowerCase()) ||
+            concert.venue.name.toLowerCase().includes(keyword.toLowerCase())
+        );
+    }
+    /**
+     * filters artists by artist name
+     * @param {string} keyword the search term entered by the user
+     * @returns {Artist[]} an array of artists matching the keyword
+     */
+    filterArtists(keyword) {
+        //checks if the artist name contains the keyword regardless of capitalization
+        return this.artists.filter(artist =>
+            artist.name.toLowerCase().includes(keyword.toLowerCase())
+        );
+    }
 }

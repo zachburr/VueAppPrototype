@@ -22,12 +22,7 @@ export default {
   computed: {
     filteredConcerts() {
         //filtering for search
-      const past = this.artistCollection.allPastConcerts()
-
-      const filtered = past.filter(concert =>
-          concert.artistName().toLowerCase().includes(this.keyword) ||
-          concert.venue.name.toLowerCase().includes(this.keyword)
-      );
+        const filtered = this.artistCollection.filterConcerts(this.keyword);
         //sorting for dropdown
         if (!this.sortBy) return filtered;
         //reversed comparison for date, allows it to show concerts in correct order

@@ -63,19 +63,19 @@ export default {
           <!--Card button tabs-->
           <div class="row g-2 mt-3">
             <!--Songs Button tab-->
-            <ConcertTabButton title="Songs" :concert-id="concert.id" tab="songs">
+            <ConcertTabButton title="Songs" :item-id="concert.id" tab="songs">
               <span class="badge text-bg-secondary">{{ concert.setlist.length }}</span>
             </ConcertTabButton>
             <!--Photos Button tab-->
-            <ConcertTabButton title="Photos" :concert-id="concert.id" tab="photos">
+            <ConcertTabButton title="Photos" :item-id="concert.id" tab="photos">
               <span class="badge text-bg-secondary">{{ concert.photos.length }}</span>
             </ConcertTabButton>
             <!--Videos Button tab-->
-            <ConcertTabButton title="Videos" :concert-id="concert.id" tab="videos">
+            <ConcertTabButton title="Videos" :item-id="concert.id" tab="videos">
               <span class="badge text-bg-secondary">{{ concert.videos.length }}</span>
             </ConcertTabButton>
             <!--Info Button tab-->
-            <ConcertTabButton title="Info" :concert-id="concert.id" tab="info"></ConcertTabButton>
+            <ConcertTabButton title="Info" :item-id="concert.id" tab="info"></ConcertTabButton>
           </div>
         </div>
       </div>

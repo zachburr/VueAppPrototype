@@ -4,7 +4,7 @@ export default {
   props: {
     title: {type: String, required: true},
     tab: {type: String, required: true},
-    concertId: {type: String, required: true},
+    itemId: {type: String, required: true},
   },
 }
 </script>
@@ -15,9 +15,9 @@ export default {
         type="button"
         class="btn btn-primary w-100 w-sm-auto"
         data-bs-toggle="collapse"
-        :data-bs-target="'#' + tab + 'Collapse' + concertId"
+        :data-bs-target="'#' + tab + 'Collapse' + itemId"
         aria-expanded="false"
-        :aria-controls="tab + 'Collapse' + concertId">
+        :aria-controls="tab + 'Collapse' + itemId">
       {{title}}
       <slot></slot>
     </button>
