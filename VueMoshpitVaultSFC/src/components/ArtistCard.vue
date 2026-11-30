@@ -22,7 +22,7 @@ export default {
 
   mounted() {
     const topSongs = this.artist.getTopFiveSongs();
-    const songCounts = this.artist.getSongCounts();
+    const songCounts = this.artist.getIndividualSongCount();
 
     const songPlayCounts = topSongs.map(song => songCounts[song]);
 
@@ -49,7 +49,7 @@ export default {
     });
 
     const topVenues = this.artist.getTopFiveVenues();
-    const venueCounts = this.artist.getVenueCounts();
+    const venueCounts = this.artist.getIndividualVenueCount();
 
     const venueVisitCounts = topVenues.map(venue => venueCounts[venue]);
 

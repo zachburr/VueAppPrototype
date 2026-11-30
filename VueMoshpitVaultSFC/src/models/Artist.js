@@ -127,7 +127,7 @@ class Artist {
      * @returns {string[]} an array of up to five song names
      */
     getTopFiveSongs() {
-        const counts = this.getSongCounts();
+        const counts = this.getIndividualSongCount();
         //creates an array of song names from the counts object
         //Object.keys: creates an array from the original object excluding the associated counts
         const songs = Object.keys(counts);
@@ -141,7 +141,7 @@ class Artist {
      * @returns {string[]} an array of up to five venue names
      */
     getTopFiveVenues(){
-        const counts = this.getVenueCounts();
+        const counts = this.getIndividualVenueCount();
         //creates an array of venue names from the counts object
         //Object.keys: creates an array from the original object excluding the associated counts
         const venues = Object.keys(counts);
