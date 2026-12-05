@@ -30,7 +30,12 @@ export default {
     sampleA.concertCollection.addConcert(
         new Concert(
             "2026-07-30",
-            new Venue("Credit Union One Amphitheatre"),
+            new Venue(
+                "Test Venue",
+                "Milwaukee, WI",
+                43.0389,
+                -87.9065
+            ),
             5,
             [
               "Nightmare",

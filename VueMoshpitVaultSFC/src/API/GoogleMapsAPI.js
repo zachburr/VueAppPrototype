@@ -34,6 +34,38 @@ export default class GoogleMapsAPI {
             long: place.location.lng()
         };
     }
+    /**
+     * loads the Google Maps library and creates a map instance
+     * @param element - the HTML element where the map will be displayed
+     * @returns a promise that resolves to the newly created map instance
+     */
+    static async createMap(element) {
+        //loads the maps library and retrieves the Map class
+        const { Map } = await importLibrary('maps');
+        //creates and returns a map
+        return new Map(element, {
+            center: { lat: 43.0389, lng: -87.9065 },
+            zoom: 7,
+            mapId: 'DEMO_MAP_ID'
+        });
+    }
+    /**
+     * creates a marker on the provided map
+     * @param {Map} map - the map where the marker will be displayed
+     * @param {Object} position - the latitude and longitude of the marker
+     * @param {string} title - the name associated with the marker
+     * @returns {Promise<AdvancedMarkerElement>} the newly created marker
+     */
+    static async createMarker(map, position, title) {
+        //loads the marker library and retrieves the AdvancedMarkerElement class
+        const { AdvancedMarkerElement } = await importLibrary('marker');
+        //creates and returns a marker using the provided map, coordinates and title
+        return new AdvancedMarkerElement({
+            map: map,
+            position: position,
+            title: title
+        });
+    }
 }
 //configures the Google Maps API using the API key
 setOptions({

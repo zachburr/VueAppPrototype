@@ -144,4 +144,11 @@ export class ArtistCollection {
             artist.name.toLowerCase().includes(keyword.toLowerCase())
         );
     }
+    /**
+     * gets the venues from all past concerts
+     * @returns {Venue[]} array of venue objects
+     */
+    getVenues() {
+        return this.allPastConcerts().map(concert => concert.venue);
+    }
 }
