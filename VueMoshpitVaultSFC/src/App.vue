@@ -10,6 +10,9 @@ import {Artist} from "@/models/Artist.js";
 import {Concert} from "@/models/Concert.js";
 import {ArtistCollection} from "@/models/ArtistCollection.js";
 import {Venue} from "@/models/Venue.js";
+import { signInWithGoogle, signOutUser } from "@/firebase/AuthService.js";
+import { auth } from "@/firebase/firebase.js";
+import { onAuthStateChanged } from "firebase/auth";
 
 export default {
   components: {
@@ -22,6 +25,7 @@ export default {
   },
   // data for the app
   data: function (){
+
     let sampleA = new Artist('Avenged Sevenfold')
     sampleA.concertCollection.addConcert(
         new Concert(
@@ -37,10 +41,10 @@ export default {
               "Unholy Confessions"
             ],
             [
-              "/img/A7XLTL.webp",
-              "/img/A7xDual.jpg",
-              "/img/MShadows.jpg",
-              "/img/thestage.jpg"
+                "https://cdn-images.dzcdn.net/images/artist/6577dccc570c0c95fbcf09c7bf66cbbe/1900x1900-000000-81-0-0.jpg",
+              "https://wmmr.com/uploads/2020/01/A7X-40-e1579278356829.jpg?format=auto&optimize=high&width=1440",
+              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyLW_odrw-SyRUrMTLjmlBLh7JuBZCIq6hv9dBI8Wrrg&s=10",
+              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSb-0139UIeq0CcnxYEK3VCzwAWpd6qpHAfIXkYJOlg1w&s=10"
             ],
             [
               "https://www.youtube.com/embed/G2MGA4McN1Q?si=rnloJccrIjJreSGz"
@@ -51,6 +55,7 @@ export default {
             "One of the best shows I've been to. The Stage and Save Me were the highlights of the night."
         ));
     return{
+      currentUser: null,
       artistCollection: new ArtistCollection([sampleA]),
     }
   },
@@ -83,12 +88,38 @@ export default {
     },
     saveRating(concert, rating) {
       concert.updateRating(rating);
+    },
+    async login() {
+      try {
+        //waits for Google authentication to complete
+        const user = await signInWithGoogle();
+        console.log(user);
+      } catch (error) {
+        //logs any errors that occur during sign in
+        console.error(error);
+      }
+    },
+    async logout() {
+      try {
+        //waits for the sign out process to complete
+        await signOutUser();
+      } catch (error) {
+        //logs any errors that occur during sign out
+        console.error(error);
+      }
     }
 
   },
 
   //mounted:  called after the instance has been mounted,
   mounted: function () {
+
+//listens for changes to the user's authentication state
+    onAuthStateChanged(auth, (user) => {
+      //updates the current user when they sign in or sign out
+      this.currentUser = user;
+    });
+
     // if (localStorage.getItem('concerts')){
     //   this.concerts = JSON.parse(localStorage.getItem('concerts'))
     // }
@@ -115,17 +146,36 @@ export default {
   <!--Page header-->
   <header class="">
     <div class="container-lg">
-      <!--        Page title-->
+      <!--page title-->
       <div class="p-2">
-        <div class="d-flex justify-content-between align-items-center">
-          <div class="d-flex align-items-center logo">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+
+          <div class="d-flex align-items-center justify-content-center justify-content-md-start logo">
             <img class="img-fluid" src="/img/MoshpitVault.png"
                  alt="Concert Log Logo">
-            <h1 class="justify-content-start text-white ps-4 text-nowrap ">Moshpit Vault</h1>
+            <h1 class="text-white ps-2 ps-md-4 text-nowrap">
+              Moshpit Vault
+            </h1>
+          </div>
+
+          <!--authentication-->
+          <!--if there is no current user show the login button if there is show the user and log out-->
+          <div class="d-flex align-items-center justify-content-center justify-content-md-end flex-shrink-0">
+            <button v-if="!currentUser" class="btn btn-primary" @click="login">
+              Sign in with Google
+            </button>
+
+            <span v-else class="text-white">
+            {{ currentUser.displayName }}
+            <button class="btn btn-primary ms-3" @click="logout">
+              Sign Out
+            </button>
+          </span>
           </div>
         </div>
       </div>
-      <!--        Page tabs-->
+
+      <!--page tabs-->
       <div class="">
         <nav class="">
           <ul class="nav nav-pills mb-2" id="pills-tab" role="tablist">
@@ -143,14 +193,13 @@ export default {
             <li class="nav-item" role="presentation">
               <RouterLink to="/artists" class="nav-link" exact-active-class="active">
                 Artists
-                <span class="badge text-bg-secondary">{{  }}</span>
+                <span class="badge text-bg-secondary">{{ }}</span>
               </RouterLink>
             </li>
           </ul>
         </nav>
       </div>
     </div>
-
   </header>
   <div class="picture-background">
     <main class="container-lg py-4">
@@ -251,8 +300,6 @@ header {
         color:$primary;
       }
 
-      &.active {
-      }
     }
   }
 }

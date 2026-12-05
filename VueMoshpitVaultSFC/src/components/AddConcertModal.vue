@@ -1,14 +1,18 @@
 <script>
 import BsModal from "@/components/BsModal.vue";
-import artistView from "@/views/ArtistView.vue";
+import GoogleMapsAPI from "@/API/GoogleMapsAPI.js"
+import VenueSearch from "@/components/VenueSearch.vue";
 
 export default {
   name: "AddConcertModal",
   components: {
+    VenueSearch,
     BsModal,
   },
   data() {
     return{
+      venueKeyword: '',
+      venueResults: [],
       newConcert: {
         artist: '',
         venue: '',
@@ -58,8 +62,9 @@ export default {
         attendedWith: '',
         notes: ''
       };
-    }
+    },
   },
+
 }
 </script>
 
@@ -130,12 +135,11 @@ export default {
               class="accordion-collapse collapse"
               data-bs-parent="#concertAccordion">
             <div class="accordion-body">
-
               <div class="mb-3">
+                <VenueSearch @select-venue="(venue) => newConcert.venue = venue"></VenueSearch>
                 <label for="venueSelect" class="form-label">
                   Select Venue
                 </label>
-
                 <select class="form-select" id="venueSelect" v-model="newConcert.venue">
                   <option selected disabled value="">Select a Venue</option>
                   <option v-for="venue in artistCollection.getVenueNames()" :key="venue">{{ venue }}</option>
@@ -151,7 +155,6 @@ export default {
                     id="newVenue"
                     placeholder="Enter new venue"
                     v-model="newConcert.venue">
-
               </div>
             </div>
           </div>

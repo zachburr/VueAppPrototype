@@ -6,7 +6,8 @@ export default {
   name: "ArtistCard",
   data(){
     return {
-      chart: null
+      chart: null,
+
     }
   },
   components: {ConcertTabButton},
@@ -86,8 +87,12 @@ export default {
     <div class="artistCard card my-3">
       <div class="row gx-0">
         <div class="col-md-4">
-          <img :src="artist.concerts[0].photos[0] || '/img/PlaceholderBandPic.png'" class="artistCardPhoto img-fluid rounded-start"
-               alt="Artist Photo">
+          <img
+              :src="artist.concerts[0]?.photos[0] || '/img/PlaceholderBandPic.png'"
+              class="artistCardPhoto img-fluid rounded-start"
+              alt="Artist Photo"
+          >
+
         </div>
         <div class="col-md-4 px-4">
 

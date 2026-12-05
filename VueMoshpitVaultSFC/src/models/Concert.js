@@ -109,22 +109,35 @@ class Concert {
     updateSetlist(setlist) {
         this.setlist = setlist;
     }
-
+    /**
+     * updates the concert's photos
+     * @param {string[]} photos - the updated list of photos
+     */
     updatePhotos(photos) {
         this.photos = photos;
     }
-
+    /**
+     * updates the concert's videos
+     * @param {string[]} videos - the updated list of videos
+     */
     updateVideos(videos) {
         this.videos = videos;
     }
 
+    /**
+     * updates the concert's info
+     * @param {Object} info - the updated information for ticket price, seat, who you went with, and additional notes
+     */
     updateInfo(info) {
         this.ticketPrice = info.ticketPrice;
         this.seat = info.seat;
         this.attendedWith = info.attendedWith;
         this.notes = info.notes;
     }
-
+    /**
+     * updates the concert's videos
+     * @param {number} rating - the updated list of videos
+     */
     updateRating(rating) {
         this.rating = rating;
     }

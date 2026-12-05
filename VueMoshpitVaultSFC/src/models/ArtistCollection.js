@@ -70,7 +70,10 @@ export class ArtistCollection {
      */
     addConcertToArtist(concert) {
         const artist = this.artistCheck(concert.artist);
-        const newConcert = new Concert(concert.date, new Venue(concert.venue));
+        const venue = new Venue(concert.venue.name, concert.venue.address, concert.venue.lat, concert.venue.long);
+        const newConcert = new Concert(concert.date, venue);
+
+        console.log(newConcert.venue);
         artist.concertCollection.addConcert(newConcert);
     }
 

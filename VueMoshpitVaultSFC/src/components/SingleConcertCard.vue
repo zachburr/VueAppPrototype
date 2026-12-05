@@ -10,6 +10,10 @@ import ConcertTab from "@/components/ConcertTab.vue";
 
 export default {
   name: "SingleConcertCard",
+  data(){
+    return{
+    }
+  },
   components: {
     ConcertTab,
     ConcertSetlist,
@@ -32,9 +36,11 @@ export default {
   <div class="card concert-card my-3">
     <div class="row gx-0">
       <div class="col-12 col-md-3 d-none d-md-block">
-        <img :src="concert.photos[0] || '/img/PlaceholderBandPic.png'"
-             class="concert-card-photo rounded-start"
-             alt="Artist Photo">
+        <img
+            :src="concert.photos[0] || '/img/PlaceholderBandPic.png'"
+            class="concert-card-photo img-fluid rounded-start"
+            alt="Concert Photo"
+        >
       </div>
       <div class="col-12 col-md-9">
         <div class="card-body concert-card">
