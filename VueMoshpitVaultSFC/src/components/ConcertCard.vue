@@ -22,7 +22,7 @@ export default {
   computed: {
     filteredConcerts() {
         //filtering for search
-        const filtered = this.artistCollection.filterConcerts(this.keyword);
+      const filtered = this.artistCollection.filterConcerts(this.keyword, this.artistCollection.allPastConcerts());
         //sorting for dropdown
         if (!this.sortBy) return filtered;
         //reversed comparison for date, allows it to show concerts in correct order
@@ -35,7 +35,7 @@ export default {
         return filtered.sort((a,b) => a.venue.name.localeCompare(b.venue.name));
       },
     upcomingConcerts() {
-        return this.artistCollection.allUpcomingConcerts();
+      return this.artistCollection.filterConcerts(this.keyword, this.artistCollection.allUpcomingConcerts());
     },
   },
 }

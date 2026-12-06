@@ -43,8 +43,10 @@ export default {
       this.open();
     },
     saveConcertEdit() {
-      this.$emit('edit-concert', this.editConcert);
-      this.close();
+      if(this.editConcert.artist && this.editConcert.venue?.placeId && this.editConcert.date) {
+        this.$emit('edit-concert', this.editConcert);
+        this.close()
+      }
     },
     deleteConcert(){
       this.$emit('delete-concert', this.concert)
@@ -121,27 +123,10 @@ export default {
               <div class="accordion-body">
 
                 <div class="mb-3">
-                  <VenueSearch @select-venue="(venue) => editConcert.venue = venue"></VenueSearch>
                   <label for="venueSelect" class="form-label">
                     Select Venue
                   </label>
-
-                  <select class="form-select" id="venueSelect" v-model="editConcert.venue">
-                    <option selected disabled value="">Select a Venue</option>
-                    <option v-for="venue in artistCollection.getVenueNames()" :key="venue">{{ venue }}</option>
-                  </select>
-                </div>
-                <div class="mb-3">
-                  <label for="newVenue" class="form-label">
-                    Add New Venue
-                  </label>
-                  <input
-                      type="text"
-                      class="form-control"
-                      id="newVenue"
-                      placeholder="Enter new venue"
-                      v-model="editConcert.venue"
-                  >
+                  <VenueSearch :venueName="editConcert.venue?.name" @select-venue="(venue) => editConcert.venue = venue"></VenueSearch>
                 </div>
               </div>
             </div>
@@ -191,7 +176,7 @@ export default {
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
             Close
           </button>
-          <button type="submit" class="btn btn-primary" @click="$refs.modal.close();">
+          <button type="submit" class="btn btn-primary">
             Save Concert
           </button>
         </template>

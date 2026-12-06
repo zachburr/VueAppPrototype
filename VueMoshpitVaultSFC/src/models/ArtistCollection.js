@@ -133,11 +133,12 @@ export class ArtistCollection {
     /**
      * filters past concerts by artist name or venue name
      * @param {string} keyword the search term entered by the user
+     * @param {Concert[]} concerts the concerts being filtered
      * @returns {Concert[]} an array of concerts matching the keyword
      */
-    filterConcerts(keyword) {
+    filterConcerts(keyword, concerts) {
         //checks if the artist name or venue name contains the keyword regardless of capitalization
-        return this.allPastConcerts().filter(concert =>
+        return concerts.filter(concert =>
             concert.artistName().toLowerCase().includes(keyword.toLowerCase()) ||
             concert.venue.name.toLowerCase().includes(keyword.toLowerCase())
         );

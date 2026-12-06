@@ -42,10 +42,11 @@ export default {
       this.$refs.modal.close();
     },
     addConcert() {
-      if (this.newConcert.artist) {
+      if (this.newConcert.artist && this.newConcert.venue?.placeId && this.newConcert.date) {
         //{ ...this.newConcert, id: Date.now() } was my solution to IDs it just gives each new concert an id of the milliseconds since Jan 1, 1970
         this.$emit('add-concert', { ...this.newConcert, id: Date.now() });
         this.clearForm();
+        this.close()
       }
     },
     clearForm() {
@@ -136,25 +137,10 @@ export default {
               data-bs-parent="#concertAccordion">
             <div class="accordion-body">
               <div class="mb-3">
-                <VenueSearch @select-venue="(venue) => newConcert.venue = venue"></VenueSearch>
                 <label for="venueSelect" class="form-label">
                   Select Venue
                 </label>
-                <select class="form-select" id="venueSelect" v-model="newConcert.venue">
-                  <option selected disabled value="">Select a Venue</option>
-                  <option v-for="venue in artistCollection.getVenueNames()" :key="venue">{{ venue }}</option>
-                </select>
-              </div>
-              <div class="mb-3">
-                <label for="newVenue" class="form-label">
-                  Add New Venue
-                </label>
-                <input
-                    type="text"
-                    class="form-control"
-                    id="newVenue"
-                    placeholder="Enter new venue"
-                    v-model="newConcert.venue">
+                <VenueSearch @select-venue="(venue) => newConcert.venue = venue"></VenueSearch>
               </div>
             </div>
           </div>
@@ -193,7 +179,7 @@ export default {
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
           Close
         </button>
-        <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">
+        <button type="submit" class="btn btn-primary">
           Add Concert
         </button>
       </template>

@@ -3,6 +3,14 @@ import GoogleMapsAPI from "@/API/GoogleMapsAPI.js";
 
 export default {
   name: "VenueSearch",
+  data() {
+    return {
+      autocomplete: null
+    }
+  },
+  props: {
+    venueName: {type: String, default: ''}
+  },
   emits: ["select-venue"],
   methods: {
     async selectVenue(event) {
@@ -12,15 +20,24 @@ export default {
       this.$emit('select-venue', venue);
     },
   },
-
   async mounted() {
     //creates the Google autocomplete search element
-    const autocomplete = await GoogleMapsAPI.createAutocomplete();
+    this.autocomplete = await GoogleMapsAPI.createAutocomplete();
+    //populates the search field with the existing venue name
+    this.autocomplete.value = this.venueName;
     //adds the autocomplete element to the venue search container
-    this.$refs.venueSearch.appendChild(autocomplete);
+    this.$refs.venueSearch.appendChild(this.autocomplete);
     //calls selectVenue when the user selects an autocomplete result
-    autocomplete.addEventListener('gmp-select', this.selectVenue);
-  }
+    this.autocomplete.addEventListener('gmp-select', this.selectVenue);
+  },
+  watch: {
+    //watches
+    venueName(newName) {
+      if (this.autocomplete) {
+        this.autocomplete.value = newName;
+      }
+    }
+  },
 }
 
 </script>
