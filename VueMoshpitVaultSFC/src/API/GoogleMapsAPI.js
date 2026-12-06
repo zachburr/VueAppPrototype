@@ -17,22 +17,48 @@ export default class GoogleMapsAPI {
     /**
      * retrieves the venue details from the selected place prediction
      * @param {PlacePrediction} prediction - the selected autocomplete result
-     * @returns {Promise<Object>} the venue name, address and coordinates
+     * @returns {Promise<Object>} the venue name, address, coordinates, and place id
      */
     static async getVenueDetails(prediction) {
         //converts the selected prediction into a Google Place object
         const place = prediction.toPlace();
         //requests the specific fields needed for the venue
         await place.fetchFields({
-            fields: ['displayName', 'formattedAddress', 'location']
+            fields: ['id', 'displayName', 'formattedAddress', 'location']
         });
         //converts the Google Place data into a plain JavaScript object
         return {
             name: place.displayName,
             address: place.formattedAddress,
             lat: place.location.lat(),
-            long: place.location.lng()
+            long: place.location.lng(),
+            placeId: place.id
         };
+    }
+    /**
+     * retrieves venue details using a saved google place id
+     * @param {string} placeId - the venue's google place id
+     * @returns {Promise<Object>} the venue details
+     */
+    static async getVenueById(placeId) {
+        const { Place } = await importLibrary('places');
+
+        //creates a Place instance using the saved place id
+        const place = new Place({ id: placeId });
+
+        //retrieves the venue details from google
+        await place.fetchFields({
+            fields: ['displayName', 'formattedAddress', 'location']
+        });
+
+        return {
+            name: place.displayName,
+            address: place.formattedAddress,
+            lat: place.location.lat(),
+            long: place.location.lng(),
+            placeId: place.id
+        };
+
     }
     /**
      * loads the Google Maps library and creates a map instance
@@ -46,7 +72,7 @@ export default class GoogleMapsAPI {
         return new Map(element, {
             center: { lat: 43.0389, lng: -87.9065 },
             zoom: 7,
-            mapId: 'DEMO_MAP_ID'
+            mapId: 'e455b7cc9078ae815291f8fa'
         });
     }
     /**

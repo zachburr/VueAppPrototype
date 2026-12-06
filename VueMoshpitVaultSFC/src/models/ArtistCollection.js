@@ -1,9 +1,15 @@
 import {Artist} from "@/models/Artist.js";
 import {Concert} from "@/models/Concert.js";
 import {Venue} from "@/models/Venue.js";
+import {loadArtists, saveArtist, saveConcert, deleteArtist, hasConcerts} from "@/firebase/firebase.js";
 
 export class ArtistCollection {
     artists = [];
+    /** @type {string|null} */
+    uid = null;//stores the authenticated user's id for firestore operations
+
+    //stores the function used to stop the artist listener
+    stopArtistListener = null;
     constructor(artists = []) {
         this.artists = artists;
     }
@@ -12,8 +18,11 @@ export class ArtistCollection {
      * @param artist {Artist}
      *
      */
-    addArtist(artist) {
-        this.artists.push(artist);
+    async addArtist(artist) {
+        //passes the artist and uid to saveArtist to store in the database
+        const docRef = await saveArtist(this.uid, artist);
+        //turns the artist id in the firestore document id
+        artist.id = docRef.id;
     }
     /**
      * finds an artist in the collection by name
@@ -56,11 +65,12 @@ export class ArtistCollection {
      * @param {string} name the name of the artist
      * @returns {Artist} existing or created artist
      */
-    artistCheck(name){
-        let artist = this.findArtist(name)
+    async artistCheck(name) {
+        let artist = this.findArtist(name);
+
         if (artist === undefined) {
             artist = new Artist(name);
-            this.addArtist(artist);
+            await this.addArtist(artist);
         }
         return artist;
     }
@@ -68,13 +78,14 @@ export class ArtistCollection {
      * finds or creates the artist, creates a new concert, and adds it to the artists ConcertCollection
      * @param {Object} concert the concert added from the form
      */
-    addConcertToArtist(concert) {
-        const artist = this.artistCheck(concert.artist);
-        const venue = new Venue(concert.venue.name, concert.venue.address, concert.venue.lat, concert.venue.long);
+    async addConcertToArtist(concert) {
+        const artist = await this.artistCheck(concert.artist);
+        const venue = new Venue(concert.venue.name, concert.venue.address, concert.venue.lat, concert.venue.long, concert.venue.placeId);
         const newConcert = new Concert(concert.date, venue);
-
-        console.log(newConcert.venue);
-        artist.concertCollection.addConcert(newConcert);
+        //saves the concert to the artist's concerts subcollection in firestore
+        const docRef = await saveConcert(this.uid, artist.id, newConcert);
+        //replaces the original concert id with the firestore document id
+        newConcert.id = docRef.id;
     }
 
     /**
@@ -104,22 +115,20 @@ export class ArtistCollection {
      * @param {Concert} concert - The concert being reassigned
      * @param {string} artistName - The name of the new artist
      */
-    changeConcertArtist(concert, artistName) {
+    async changeConcertArtist(concert, artistName) {
         //stops if the concert already belongs to the selected artist
         if (concert.artist.name === artistName) {
             return;
         }
         //saves the original artist and finds or creates the new artist
         const oldArtist = concert.artist;
-        const newArtist = this.artistCheck(artistName);
-        //moves the concert between the artists' collections
-        oldArtist.concertCollection.deleteConcert(concert);
-        newArtist.concertCollection.addConcert(concert);
+        const newArtist = await this.artistCheck(artistName);
+        //saves the concert to the new artist's concerts subcollection
+        await saveConcert(this.uid, newArtist.id, concert);
+        //deletes the concert from the original artist's concerts subcollection
+        await oldArtist.concertCollection.deleteConcert(this.uid, concert);
         //removes the original artist if they have no remaining concerts
-        if (oldArtist.concerts.length === 0) {
-            const index = this.artists.indexOf(oldArtist);
-            this.artists.splice(index, 1);
-        }
+        await this.removeEmptyArtist(oldArtist);
     }
     /**
      * filters past concerts by artist name or venue name
@@ -150,5 +159,41 @@ export class ArtistCollection {
      */
     getVenues() {
         return this.allPastConcerts().map(concert => concert.venue);
+    }
+    //starts listening for changes to the user's artists in firestore
+    startListening() {
+        //loads the artists and stores the function used to stop the listener
+        this.stopArtistListener = loadArtists(this.uid, this.artists);
+    }
+    //stops listening for changes to the user's artists in firestore
+    stopListening() {
+        //checks if an artist listener exists
+        if (this.stopArtistListener) {
+            this.stopArtistListener();
+            this.stopArtistListener = null;
+        }
+        //stops the concert listener belonging to each artist
+        this.artists.forEach(artist => {
+            artist.concertCollection.stopListening();
+        });
+    }
+    /**
+     * deletes an artist from firestore
+     * @param {Artist} artist - the artist being deleted
+     */
+    async deleteArtist(artist) {
+        await deleteArtist(this.uid, artist.id);
+    }
+    /**
+     * removes an artist if they no longer have any concerts in firestore
+     * @param {Artist} artist - the artist being checked
+     */
+    async removeEmptyArtist(artist) {
+        //checks if the artist has any remaining concerts in firestore
+        const hasRemainingConcerts = await hasConcerts(this.uid, artist.id);
+        //deletes the artist if no concerts remain
+        if (!hasRemainingConcerts) {
+            await this.deleteArtist(artist);
+        }
     }
 }

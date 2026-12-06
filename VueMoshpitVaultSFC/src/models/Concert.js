@@ -96,9 +96,15 @@ class Concert {
     updateConcert(changes) {
         this.date = changes.date;
 
-        //creates a new venue object only if the venue name has changed
-        if (this.venue.name !== changes.venue) {
-            this.venue = new Venue(changes.venue);
+        //creates a new venue instance if the place id has changed
+        if (this.venue.placeId !== changes.venue.placeId) {
+            this.venue = new Venue(
+                changes.venue.name,
+                changes.venue.address,
+                changes.venue.lat,
+                changes.venue.long,
+                changes.venue.placeId
+            );
         }
     }
 
@@ -140,6 +146,51 @@ class Concert {
      */
     updateRating(rating) {
         this.rating = rating;
+    }
+    /**
+     * converts a Concert instance into data that can be stored in Firestore
+     * @param {Concert} concert - the concert being stored
+     * @returns {Object} the concert data
+     */
+    static toFirestore(concert) {
+        return {
+            date: concert.date,
+            //stores the venue's place id for retrieving its details from google
+            venue: {
+                placeId: concert.venue.placeId
+            },
+            rating: concert.rating,
+            setlist: concert.setlist,
+            photos: concert.photos,
+            videos: concert.videos,
+            ticketPrice: concert.ticketPrice,
+            seat: concert.seat,
+            attendedWith: concert.attendedWith,
+            notes: concert.notes
+        };
+    }
+    /**
+     * converts a Firestore document into a Concert instance
+     * @param snapshot - the concert document retrieved from Firestore
+     * @returns {Concert} the reconstructed concert
+     */
+    static fromFirestore(snapshot) {
+        const data = snapshot.data();
+        //reconstructs the venue using its saved google place id
+        const venue = new Venue('', '', null, null, data.venue.placeId);
+        return new Concert(
+            data.date,
+            venue,
+            data.rating,
+            data.setlist,
+            data.photos,
+            data.videos,
+            data.ticketPrice,
+            data.seat,
+            data.attendedWith,
+            data.notes,
+            snapshot.id
+        );
     }
 }
 export {Concert};

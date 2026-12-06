@@ -67,32 +67,55 @@ export default {
   // methods: usually "events" triggered by v-on:
   methods: {
     // concert methods
-    removeConcert(concert){
-      concert.artist.concertCollection.deleteConcert(concert);
+    async removeConcert(concert) {
+      //gets the artist that owns the concert
+      const artist = concert.artist;
+      //waits for the concert to be deleted from firestore
+      await artist.concertCollection.deleteConcert(this.artistCollection.uid, concert);
+      //removes the artist if they no longer have any concerts
+      await this.artistCollection.removeEmptyArtist(artist);
     },
     addConcert(concert) {
       this.artistCollection.addConcertToArtist(concert);
     },
-    saveConcertEdit(concert, editedConcert) {
+    async saveConcertEdit(concert, editedConcert) {
+      console.log('saveConcertEdit called');
       //updates the concert's date and venue
       concert.updateConcert(editedConcert);
-      //moves the concert to the selected artist if necessary
-      this.artistCollection.changeConcertArtist(concert, editedConcert.artist);
+      //checks if the concert's artist has changed
+      if (concert.artist.name !== editedConcert.artist) {
+        //moves the updated concert to the selected artist
+        await this.artistCollection.changeConcertArtist(concert, editedConcert.artist);
+      } else {
+        //saves the updated concert under its existing artist
+        await concert.artist.concertCollection.saveChanges(this.artistCollection.uid, concert);
+      }
     },
-    saveSetlist(concert, setlist) {
+    async saveSetlist(concert, setlist) {
       concert.updateSetlist(setlist);
+      await concert.artist.concertCollection.saveChanges(this.artistCollection.uid, concert);
     },
-    savePhotos(concert, photos) {
+
+    async savePhotos(concert, photos) {
       concert.updatePhotos(photos);
+      await concert.artist.concertCollection.saveChanges(this.artistCollection.uid, concert);
     },
-    saveVideos(concert, videos) {
+
+    async saveVideos(concert, videos) {
       concert.updateVideos(videos);
+      await concert.artist.concertCollection.saveChanges(this.artistCollection.uid, concert);
     },
-    saveInfo(concert, info) {
+
+    async saveInfo(concert, info) {
       concert.updateInfo(info);
+      await concert.artist.concertCollection.saveChanges(this.artistCollection.uid, concert);
     },
-    saveRating(concert, rating) {
+    async saveRating(concert, rating) {
+      //updates the concert's rating locally
       concert.updateRating(rating);
+
+      //saves the updated concert to firestore
+      await concert.artist.concertCollection.saveChanges(this.artistCollection.uid, concert);
     },
     async login() {
       try {
@@ -121,8 +144,18 @@ export default {
 
 //listens for changes to the user's authentication state
     onAuthStateChanged(auth, (user) => {
-      //updates the current user when they sign in or sign out
+      //stores the currently authenticated user
       this.currentUser = user;
+      //stops the existing artist listener
+      this.artistCollection.stopListening();
+      //clears the existing artist data
+      this.artistCollection.artists.splice(0);
+      //assigns the user's uid or null if signed out
+      this.artistCollection.uid = user ? user.uid : null;
+      //starts listening for the authenticated user's artists
+      if (user) {
+        this.artistCollection.startListening();
+      }
     });
 
     // if (localStorage.getItem('concerts')){

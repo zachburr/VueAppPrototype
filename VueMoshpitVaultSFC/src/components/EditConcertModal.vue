@@ -1,9 +1,11 @@
 <script>
 import BsModal from "@/components/BsModal.vue";
+import VenueSearch from "@/components/VenueSearch.vue";
 
 export default {
   name: "EditConcertModal",
   components: {
+    VenueSearch,
     BsModal,
   },
   data() {
@@ -11,7 +13,7 @@ export default {
       deleting: false,
       editConcert:{
         artist: '',
-        venue: '',
+        venue: null,
         date: '',
       },
     }
@@ -35,7 +37,7 @@ export default {
       //copies the editable values without modifying the original concert
       this.editConcert = {
         artist: concert.artist.name,
-        venue: concert.venue.name,
+        venue: {...concert.venue},
         date: concert.date
       };
       this.open();
@@ -119,6 +121,7 @@ export default {
               <div class="accordion-body">
 
                 <div class="mb-3">
+                  <VenueSearch @select-venue="(venue) => editConcert.venue = venue"></VenueSearch>
                   <label for="venueSelect" class="form-label">
                     Select Venue
                   </label>
@@ -196,7 +199,7 @@ export default {
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
             Close
           </button>
-          <button type="submit" class="btn btn-danger" @click="deleteConcert(); $refs.modal.close();">
+          <button type="button" class="btn btn-danger" @click="deleteConcert(); $refs.modal.close();">
             Delete Concert
           </button>
         </template>

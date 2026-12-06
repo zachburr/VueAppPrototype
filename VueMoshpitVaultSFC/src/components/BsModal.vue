@@ -10,6 +10,7 @@ export default {
   props: {
     title: {type: String, default: ''},
   },
+  emits: ['submit'],
   methods: {
     //bootstrap methods for showing and hiding a modal
     open(){

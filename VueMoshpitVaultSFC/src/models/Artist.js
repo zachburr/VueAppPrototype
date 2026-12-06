@@ -180,6 +180,27 @@ class Artist {
         //returns first venue in the array
         return venues[0];
     }
+    /**
+     * converts an Artist instance into data that can be stored in Firestore
+     * @param {Artist} artist - the artist being stored
+     * @returns {Object} the artist data
+     */
+    static toFirestore(artist) {
+        return {
+            name: artist.name
+        };
+    }
+
+    /**
+     * converts a Firestore document into an Artist instance
+     * @param snapshot - the artist document retrieved from Firestore
+     * @returns {Artist} the reconstructed artist
+     */
+    static fromFirestore(snapshot) {
+        const data = snapshot.data();
+        //reconstructs the Artist instance while preserving its Firestore document id
+        return new Artist(data.name, snapshot.id);
+    }
 }
 
 export {Artist}
