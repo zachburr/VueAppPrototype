@@ -8,8 +8,9 @@ export default {
   },
   props: {
     concert: {type: Object, required: true},
+    isSampleData: { type: Boolean, default: false },
   },
-  emits: ['save-rating'],
+  emits: ['save-rating', 'request-access'],
 }
 </script>
 
@@ -20,9 +21,12 @@ export default {
         <div class="col-8"><h5>{{ concert.artist.name }}</h5></div>
         <div class=" col-4 d-flex flex-column align-items-md-end gap-3">
           <span v-if="concert.dateSoon()" class="badge rounded-pill text-bg-warning fw-normal"> <i class="bi bi-alarm"></i> Concert Soon</span>
-          <star-rating v-else-if="concert.datePast()"
-                       :concert="concert"
-                       @save="rating => $emit('save-rating', concert, rating)"
+          <star-rating
+              v-else-if="concert.datePast()"
+              :concert="concert"
+              :is-sample-data="isSampleData"
+              @request-access="$emit('request-access')"
+              @save="rating => $emit('save-rating', concert, rating)"
           ></star-rating>
         </div>
       </div>

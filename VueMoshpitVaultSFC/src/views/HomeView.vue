@@ -8,6 +8,7 @@ export default {
   components: {BasicConcertCard, ConcertListWidget, ConcertMap},
   props: {
     artistCollection: { type: Object, required: true },
+    isSampleData: { type: Boolean, default: false },
   },
   emits: ['save-rating']
 }
@@ -40,6 +41,8 @@ export default {
                            v-slot="{pastConcerts}">
         <basic-concert-card v-for="concert in pastConcerts" :concert="concert"
                             :key="concert.id"
+                            :is-sample-data="isSampleData"
+                            @request-access="$emit('request-access')"
                             @save-rating="(concert, rating) => $emit('save-rating', concert, rating)"></basic-concert-card>
       </concert-list-widget>
     </div>
