@@ -12,15 +12,21 @@ export default {
       }
     }
   },
-  emits: ["save"],
+  emits: ["save", "request-access"],
   props:{
     ticketPrice: {type: Number},
     seat: { type: String},
     attendedWith: { type: String},
     notes: { type: String},
+    isSampleData: { type: Boolean, default: false },
   },
   methods: {
     startEditing(){
+      //sample data check
+      if (this.isSampleData) {
+        this.$emit('request-access');
+        return;
+      }
       this.editInfo = {
         ticketPrice: this.ticketPrice,
         seat: this.seat,

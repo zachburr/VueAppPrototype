@@ -17,8 +17,9 @@ export default {
   props: {
     artists: {type: Array, required: true },
     artistCollection: {type: Object, required: true },
+    isSampleData: { type: Boolean, default: false },
   },
-  emits: ["save-setlist", "save-photos", "save-videos", "save-info", "edit-concert", "delete-concert", "save-rating"],
+  emits: ["save-setlist", "save-photos", "save-videos", "save-info", "edit-concert", "delete-concert", "save-rating", "request-access"],
   computed: {
     filteredConcerts() {
         //filtering for search
@@ -85,6 +86,7 @@ export default {
         :concert="concert"
         :artists="artists"
         :artist-collection="artistCollection"
+        :is-sample-data="isSampleData"
         @delete-concert="concert => $emit('delete-concert', concert)"
         @edit-concert="(concert, edited) => $emit('edit-concert', concert, edited)"
         @save-setlist="(concert, setlist) => $emit('save-setlist', concert, setlist)"
@@ -92,6 +94,7 @@ export default {
         @save-videos="(concert, videos) => $emit('save-videos', concert, videos)"
         @save-info="(concert, info) => $emit('save-info', concert, info)"
         @save-rating="(concert, rating) => $emit('save-rating', concert, rating)"
+        @request-access="$emit('request-access')"
     />
     </TransitionGroup>
 
@@ -104,6 +107,7 @@ export default {
           :concert="concert"
           :artists="artists"
           :artist-collection="artistCollection"
+          :is-sample-data="isSampleData"
           @delete-concert="concert => $emit('delete-concert', concert)"
           @edit-concert="(concert, edited) => $emit('edit-concert', concert, edited)"
           @save-setlist="(concert, setlist) => $emit('save-setlist', concert, setlist)"
@@ -111,6 +115,7 @@ export default {
           @save-videos="(concert, videos) => $emit('save-videos', concert, videos)"
           @save-info="(concert, info) => $emit('save-info', concert, info)"
           @save-rating="(concert, rating) => $emit('save-rating', concert, rating)"
+          @request-access="$emit('request-access')"
       />
       </TransitionGroup>
     </div>

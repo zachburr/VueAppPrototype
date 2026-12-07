@@ -31,7 +31,7 @@ export default {
     this.autocomplete.addEventListener('gmp-select', this.selectVenue);
   },
   watch: {
-    //watches
+    //watches for changes to the venue name and updates the prepopulated autocomplete field
     venueName(newName) {
       if (this.autocomplete) {
         this.autocomplete.value = newName;

@@ -8,6 +8,9 @@ export default {
   props: {
     artists: { type: Array, required: true },
     artistCollection: { type: Object, required: true },
+    isSampleData: { type: Boolean, default: false },
+    isSignedIn: { type: Boolean, default: false },
+    userCollection: { type: Object, required: true },
   },
   emits: [
     'add-concert',
@@ -17,7 +20,8 @@ export default {
     'save-photos',
     'save-videos',
     'save-info',
-    'save-rating'
+    'save-rating',
+      'request-access'
   ]
 }
 </script>
@@ -30,10 +34,20 @@ export default {
         <div class="row align-items-center">
           <div class="col-12 col-md-7">
             <h2>My Concerts</h2>
-            <add-concert-modal :artists="artists"
-                               @add-concert="concert => $emit('add-concert', concert)"
-                               :artist-collection="artistCollection">
+          <!--only shows dropdown for items in user collection-->
+            <add-concert-modal
+                v-if="isSignedIn"
+                :artists="userCollection.artists"
+                @add-concert="concert => $emit('add-concert', concert)"
+                :artist-collection="userCollection">
             </add-concert-modal>
+            <button v-else
+                    type="button"
+                    class="btn btn-primary mt-3"
+                    @click="$emit('request-access')">
+              <i class="bi bi-plus-lg me-2"></i>
+              Add a new concert
+            </button>
           </div>
         </div>
       </div>
@@ -42,6 +56,7 @@ export default {
     <concert-card
         :artists="artists"
         :artistCollection="artistCollection"
+        :is-sample-data="isSampleData"
         @delete-concert="concert => $emit('delete-concert', concert)"
         @edit-concert="(concert, edited) => $emit('edit-concert', concert, edited)"
         @save-setlist="(concert, setlist) => $emit('save-setlist', concert, setlist)"
@@ -49,6 +64,7 @@ export default {
         @save-videos="(concert, videos) => $emit('save-videos', concert, videos)"
         @save-info="(concert, info) => $emit('save-info', concert, info)"
         @save-rating="(concert, rating) => $emit('save-rating', concert, rating)"
+        @request-access="$emit('request-access')"
     >
     </concert-card>
   </div>

@@ -9,10 +9,18 @@ export default {
   },
   props: {
     concert: {type: Object, required: true},
+    isSampleData: { type: Boolean, default: false },
   },
-  emits: ['save'],
+  emits: ['save', "request-access"],
   methods: {
-    selectRating(rating) {
+    selectRating(rating, event) {
+      //sample data check
+      if (this.isSampleData) {
+        //prevents star change if sample data is true
+        event.preventDefault();
+        this.$emit('request-access');
+        return;
+      }
       this.$emit('save', rating)
     }
   },
@@ -26,7 +34,7 @@ export default {
              :id="ratingId + '-' + star"
              :name="ratingId"
              :checked="concert.rating === star"
-             @change="selectRating(star)">
+             @click="selectRating(star, $event)">
       <label :for="ratingId + '-' + star">
         <i class="bi bi-star-fill"></i>
       </label>

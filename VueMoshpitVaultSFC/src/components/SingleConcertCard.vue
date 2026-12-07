@@ -28,7 +28,9 @@ export default {
     concert: { type: Object, required: true },
     artists: { type: Array, required: true },
     artistCollection: {type: Object, required: true },
+    isSampleData: { type: Boolean, default: false },
   },
+  emits: ["request-access", "save-rating", "delete-concert", "edit-concert", "save-setlist", "save-photos", "save-videos", "save-info"],
 }
 </script>
 
@@ -56,14 +58,28 @@ export default {
             </div>
             <!--Stars and edit button-->
             <div class="d-flex flex-column align-items-md-end gap-3">
-              <star-rating :concert="concert" @save="rating => $emit('save-rating', concert, rating)"></star-rating>
-              <edit-concert-modal :concert="concert"
-                                  :artists="artists"
-                                  :artist-collection="artistCollection"
-                                  @delete-concert="$emit('delete-concert', concert)"
-                                  @edit-concert="editedConcert => $emit('edit-concert', concert, editedConcert)">
+              <star-rating
+                  :concert="concert"
+                  :is-sample-data="isSampleData"
+                  @request-access="$emit('request-access')"
+                  @save="rating => $emit('save-rating', concert, rating)">
+              </star-rating>
+              <edit-concert-modal
+                  v-if="!isSampleData"
+                  :concert="concert"
+                  :artists="artists"
+                  :artist-collection="artistCollection"
+                  @delete-concert="$emit('delete-concert', concert)"
+                  @edit-concert="editedConcert => $emit('edit-concert', concert, editedConcert)">
 
               </edit-concert-modal>
+              <button v-else
+                      type="button"
+                      class="btn btn-primary mt-3"
+                      @click="$emit('request-access')">
+                <i class="bi bi-pencil-square"></i>
+                Edit Concert
+              </button>
             </div>
           </div>
           <!--Card button tabs-->
@@ -90,21 +106,29 @@ export default {
         <!--Setlist Tab-->
         <concert-tab title="Setlist" :concert-id="concert.id" tab="songs">
           <concert-setlist :songs="concert.setlist"
+                           :is-sample-data="isSampleData"
+                           @request-access="$emit('request-access')"
                            @save="setlist => $emit('save-setlist', concert, setlist)"></concert-setlist>
         </concert-tab>
         <!--Images Tab-->
         <concert-tab title="Photos" :concert-id="concert.id" tab="photos">
           <concert-photo-collection :photos="concert.photos"
+                                    :is-sample-data="isSampleData"
+                                    @request-access="$emit('request-access')"
                                     @save="photos => $emit('save-photos', concert, photos)"></concert-photo-collection>
         </concert-tab>
         <!--Video Tab-->
         <concert-tab title="Videos" :concert-id="concert.id" tab="videos">
           <concert-video-collection :videos="concert.videos"
+                                    :is-sample-data="isSampleData"
+                                    @request-access="$emit('request-access')"
                                     @save="videos => $emit('save-videos', concert, videos)"></concert-video-collection>
         </concert-tab>
         <!--Info Tab-->
         <concert-tab title="Info" :concert-id="concert.id" tab="info">
-          <concert-info :ticket-price="concert.ticketPrice"
+          <concert-info :is-sample-data="isSampleData"
+                        @request-access="$emit('request-access')"
+                        :ticket-price="concert.ticketPrice"
                         :seat="concert.seat"
                         :attended-with="concert.attendedWith"
                         :notes="concert.notes"

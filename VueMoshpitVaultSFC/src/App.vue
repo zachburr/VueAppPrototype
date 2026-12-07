@@ -13,6 +13,7 @@ import {Venue} from "@/models/Venue.js";
 import { signInWithGoogle, signOutUser } from "@/firebase/AuthService.js";
 import { auth } from "@/firebase/firebase.js";
 import { onAuthStateChanged } from "firebase/auth";
+import AccessModal from "@/components/AccessModal.vue";
 
 export default {
   components: {
@@ -22,46 +23,45 @@ export default {
     BsModal,
     BasicConcertCard,
     ConcertListWidget,
+    AccessModal,
   },
   // data for the app
   data: function (){
 
-    let sampleA = new Artist('Avenged Sevenfold')
+    let sampleA = new Artist('Sample Artist')
     sampleA.concertCollection.addConcert(
         new Concert(
             "2026-07-30",
             new Venue(
-                "Test Venue",
+                "Sample Venue",
                 "Milwaukee, WI",
                 43.0389,
                 -87.9065
             ),
             5,
             [
-              "Nightmare",
-              "Afterlife",
-              "Bat Country",
-              "Nobody",
-              "Save Me",
-              "Unholy Confessions"
+              "Song 1",
+              "Song 2",
+              "Song 3",
+              "Song 4",
+              "Song 5",
+              "Song 6"
             ],
             [
-                "https://cdn-images.dzcdn.net/images/artist/6577dccc570c0c95fbcf09c7bf66cbbe/1900x1900-000000-81-0-0.jpg",
-              "https://wmmr.com/uploads/2020/01/A7X-40-e1579278356829.jpg?format=auto&optimize=high&width=1440",
-              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyLW_odrw-SyRUrMTLjmlBLh7JuBZCIq6hv9dBI8Wrrg&s=10",
-              "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSb-0139UIeq0CcnxYEK3VCzwAWpd6qpHAfIXkYJOlg1w&s=10"
+                "/img/PlaceholderBandPic.png",
             ],
             [
-              "https://www.youtube.com/embed/G2MGA4McN1Q?si=rnloJccrIjJreSGz"
+              "https://www.youtube.com/embed/-YS6oWqnSNQ"
             ],
-            175.00,
-            "General Admission",
-            "Caleb, Kate, and Sam",
-            "One of the best shows I've been to. The Stage and Save Me were the highlights of the night."
+            100,
+            "Seat",
+            "Attended with",
+            "Concert notes"
         ));
     return{
       currentUser: null,
-      artistCollection: new ArtistCollection([sampleA]),
+      artistCollection: new ArtistCollection(),
+      sampleCollection: new ArtistCollection([sampleA]),
     }
   },
   // methods: usually "events" triggered by v-on:
@@ -79,7 +79,6 @@ export default {
       this.artistCollection.addConcertToArtist(concert);
     },
     async saveConcertEdit(concert, editedConcert) {
-      console.log('saveConcertEdit called');
       //updates the concert's date and venue
       concert.updateConcert(editedConcert);
       //checks if the concert's artist has changed
@@ -135,8 +134,26 @@ export default {
         //logs any errors that occur during sign out
         console.error(error);
       }
-    }
+    },
+    //opens the access modal when a restricted action is attempted
+    openAccessModal() {
+      console.log('access requested');
+      this.$refs.accessModal.open();
+    },
 
+  },
+  computed: {
+    //determines whether to display sample data or the user's saved concert data
+    displayCollection() {
+      if (!this.currentUser || this.artistCollection.artists.length === 0) {
+        return this.sampleCollection;
+      }
+
+      return this.artistCollection;
+    },
+    isSampleData() {
+      return this.displayCollection === this.sampleCollection;
+    },
   },
 
   //mounted:  called after the instance has been mounted,
@@ -204,6 +221,12 @@ export default {
             </button>
 
             <span v-else class="text-white">
+              <img v-if="currentUser.photoURL"
+                   :src="currentUser.photoURL"
+                   alt="Profile picture"
+                   class="rounded-circle me-2"
+                   width="30"
+                   height="30">
             {{ currentUser.displayName }}
             <button class="btn btn-primary ms-3" @click="logout">
               Sign Out
@@ -252,8 +275,11 @@ export default {
               <Transition name="fade" mode="out-in">
                 <component
                     :is="Component"
-                    :artists="artistCollection.artists"
-                    :artist-collection="artistCollection"
+                    :artists="displayCollection.artists"
+                    :artist-collection="displayCollection"
+                    :is-sample-data="isSampleData"
+                    :is-signed-in="!!currentUser"
+                    :user-collection="artistCollection"
                     @add-concert="addConcert"
                     @delete-concert="removeConcert"
                     @edit-concert="saveConcertEdit"
@@ -262,6 +288,7 @@ export default {
                     @save-videos="saveVideos"
                     @save-info="saveInfo"
                     @save-rating="saveRating"
+                    @request-access="openAccessModal"
                 />
               </Transition>
             </RouterView>
@@ -304,6 +331,11 @@ export default {
       </div>
     </div>
   </footer>
+  <AccessModal
+      ref="accessModal"
+      :current-user="currentUser"
+      @login="login">
+  </AccessModal>
   </body>
 </template>
 

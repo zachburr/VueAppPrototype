@@ -9,10 +9,16 @@ export default {
   },
   props: {
     photos: {type: Array, required: true},
+    isSampleData: { type: Boolean, default: false },
   },
-  emits: ["save"],
+  emits: ["save", "request-access"],
   methods: {
     startEditing(){
+      //sample data check
+      if (this.isSampleData) {
+        this.$emit('request-access');
+        return;
+      }
       this.editPhotos = [...this.photos]
       this.editing = true;
     },

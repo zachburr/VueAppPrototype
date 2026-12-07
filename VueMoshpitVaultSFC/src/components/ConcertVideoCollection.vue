@@ -9,10 +9,16 @@ export default {
   },
   props:{
     videos: {type: Array, required: true},
+    isSampleData: { type: Boolean, default: false },
   },
-  emits:["save"],
+  emits:["save", "request-access"],
   methods:{
     startEditing(){
+      //sample data check
+      if (this.isSampleData) {
+        this.$emit('request-access');
+        return;
+      }
       this.editVideos = [...this.videos]
       this.editing = true;
     },
@@ -22,8 +28,10 @@ export default {
     removeVideo(index){
       this.editVideos.splice(index, 1)
     },
-    saveVideosEdit(){
-      this.$emit('save', [...this.editVideos]);
+    saveVideosEdit() {
+      //changes watch to an embed so regular youtube links show up in the browser
+      const videos = this.editVideos.map(video => video.replace('watch?v=', 'embed/'));
+      this.$emit('save', videos);
       this.editing = false;
     },
   },
@@ -40,7 +48,7 @@ export default {
           <iframe
               :src="video"
               title="YouTube video player"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share;"
               referrerpolicy="strict-origin-when-cross-origin"
               allowfullscreen>
 
