@@ -11,6 +11,7 @@ export default {
     isSampleData: { type: Boolean, default: false },
     isSignedIn: { type: Boolean, default: false },
     userCollection: { type: Object, required: true },
+    newConcertId: { type: String, default: null },
   },
   emits: [
     'add-concert',
@@ -57,6 +58,7 @@ export default {
         :artists="artists"
         :artistCollection="artistCollection"
         :is-sample-data="isSampleData"
+        :new-concert-id="newConcertId"
         @delete-concert="concert => $emit('delete-concert', concert)"
         @edit-concert="(concert, edited) => $emit('edit-concert', concert, edited)"
         @save-setlist="(concert, setlist) => $emit('save-setlist', concert, setlist)"
@@ -65,6 +67,7 @@ export default {
         @save-info="(concert, info) => $emit('save-info', concert, info)"
         @save-rating="(concert, rating) => $emit('save-rating', concert, rating)"
         @request-access="$emit('request-access')"
+        @animation-complete="$emit('animation-complete', $event)"
     >
     </concert-card>
   </div>

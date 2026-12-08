@@ -41,9 +41,21 @@ export default {
       },
       options: {
         indexAxis: 'y',
+        maintainAspectRatio: false,
         scales: {
           x: {
-            beginAtZero: true
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            }
+          },
+          y: {
+            ticks: {
+              autoSkip: false,
+              font: {
+                size: 11
+              }
+            }
           }
         }
       }
@@ -68,9 +80,21 @@ export default {
       },
       options: {
         indexAxis: 'y',
+        maintainAspectRatio: false,
         scales: {
           x: {
-            beginAtZero: true
+            beginAtZero: true,
+            ticks: {
+              precision: 0
+            }
+          },
+          y: {
+            ticks: {
+              autoSkip: false,
+              font: {
+                size: 11
+              }
+            }
           }
         }
       }
@@ -109,52 +133,125 @@ export default {
 
           <div class="row g-2">
             <div class="col-6">
-              <button class="btn btn-primary w-100">
-                Songs <span class="badge text-bg-secondary">{{artist.getUniqueSongCount()}}</span>
-              </button>
+              <div class="badge text-bg-primary rounded-pill w-100 p-2 fs-6 fw-normal">
+                Songs
+                <span class="badge text-bg-secondary">
+                {{ artist.getUniqueSongCount() }}
+            </span>
+              </div>
             </div>
 
             <div class="col-6">
-              <button class="btn btn-primary w-100">
-                Venues <span class="badge text-bg-secondary">{{artist.getUniqueVenueCount()}}</span>
-              </button>
+              <div class="badge text-bg-primary rounded-pill w-100 p-2 fs-6 fw-normal">
+                Venues
+                <span class="badge text-bg-secondary">
+                {{ artist.getUniqueVenueCount() }}
+            </span>
+              </div>
             </div>
           </div>
 
           <div class="mt-auto pt-3">
-          <ConcertTabButton title="Toggle Artist Details" :item-id="artist.id" tab="Artist"></ConcertTabButton>
+          <ConcertTabButton class="w-100" title="Toggle Artist Details" :item-id="artist.id" tab="Artist"></ConcertTabButton>
           </div>
-
         </div>
       </div>
       <!--Artist song and venue stats-->
-      <div class="collapse m-4" :id="'ArtistCollapse' + artist.id">
-        <div class="setlist">
-          <h4>Songs</h4>
-          <div>
-            <canvas ref="songChart"></canvas>
+      <div class="collapse m-3" :id="'ArtistCollapse' + artist.id">
+        <div class="btn-group w-100 mb-3" role="tablist">
+          <button type="button"
+                  class="btn btn-outline-primary active"
+                  data-bs-toggle="tab"
+                  :data-bs-target="'#songStats' + artist.id">
+            Song Stats
+          </button>
+
+          <button type="button"
+                  class="btn btn-outline-primary"
+                  data-bs-toggle="tab"
+                  :data-bs-target="'#venueStats' + artist.id">
+            Venue Stats
+          </button>
+        </div>
+        <div class="tab-content">
+          <div class="tab-pane fade show active"
+               :id="'songStats' + artist.id">
+            <!--song statistics-->
+            <div class="setlist">
+              <h4> Top Songs</h4>
+              <div class="chart-container">
+                <canvas ref="songChart"></canvas>
+              </div>
+              <div class="accordion mt-3 py-4" :id="'venueAccordion' + artist.id">
+                <!--All songs-->
+                <div class="accordion-item">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            :data-bs-target="'#allSongs' + artist.id">
+                      All Songs
+                    </button>
+                  </h2>
+                  <div :id="'allSongs' + artist.id"
+                       class="accordion-collapse collapse"
+                       :data-bs-parent="'#songAccordion' + artist.id">
+                    <div class="accordion-body">
+                      <!--song content-->
+                      <ul class="list-unstyled">
+                        <li
+                            v-for="(count, song) in artist.getIndividualSongCount()"
+                            :key="song">
+                          x{{ count }} {{ song }}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
           </div>
-          <ul class="list-unstyled">
-            <li
-                v-for="(count, song) in artist.getIndividualSongCount()"
-                :key="song">
-              x{{ count }} {{ song }}
-            </li>
-          </ul>
-          <h4>Venues</h4>
-          <div>
-            <canvas ref="venueChart"></canvas>
           </div>
-          <ul class="list-unstyled">
-            <li
-                v-for="(count, venue) in artist.getIndividualVenueCount()"
-                :key="venue">
-              x{{ count }} {{ venue }}
-            </li>
-          </ul>
+          <div class="tab-pane fade"
+               :id="'venueStats' + artist.id">
+
+            <!--venue statistics-->
+            <div class="setlist"><h4> Top Venues</h4>
+              <div class="chart-container">
+                <canvas ref="venueChart"></canvas>
+              </div>
+              <div class="accordion mt-3 py-4" :id="'venueAccordion' + artist.id">
+                <!--all venues-->
+                <div class="accordion-item">
+                  <h2 class="accordion-header">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            :data-bs-target="'#allVenues' + artist.id">
+                      All Venues
+                    </button>
+                  </h2>
+
+                  <div :id="'allVenues' + artist.id"
+                       class="accordion-collapse collapse"
+                       :data-bs-parent="'#venueAccordion' + artist.id">
+                    <div class="accordion-body">
+                      <!--venue content-->
+                      <ul class="list-unstyled">
+                        <li
+                            v-for="(count, venue) in artist.getIndividualVenueCount()"
+                            :key="venue">
+                          x{{ count }} {{ venue }}
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+          </div>
+        </div>
         </div>
       </div>
-    </div>
 </template>
 
 <style scoped>
@@ -162,5 +259,9 @@ export default {
   width: 100%;
   height: 200px;
   object-fit: cover;
+}
+.chart-container {
+  position: relative;
+  height: 300px;
 }
 </style>

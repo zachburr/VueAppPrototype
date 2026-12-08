@@ -86,6 +86,7 @@ export class ArtistCollection {
         const docRef = await saveConcert(this.uid, artist.id, newConcert);
         //replaces the original concert id with the firestore document id
         newConcert.id = docRef.id;
+        return newConcert.id;
     }
 
     /**

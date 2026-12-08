@@ -37,14 +37,14 @@ export default {
 <template>
   <div class="card concert-card my-3">
     <div class="row gx-0">
-      <div class="col-12 col-md-3 d-none d-md-block">
+      <div class="col-md-4">
         <img
             :src="concert.photos[0] || '/img/PlaceholderBandPic.png'"
             class="concert-card-photo img-fluid rounded-start"
             alt="Concert Photo"
         >
       </div>
-      <div class="col-12 col-md-9">
+      <div class="col-12 col-md-8">
         <div class="card-body concert-card">
           <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
             <!--Card header-->
@@ -144,8 +144,7 @@ export default {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   .concert-card-photo {
     width: 100%;
-    height: 0;
-    min-height: 100%;
+    height: 200px;
     object-fit: cover;
   }
 }

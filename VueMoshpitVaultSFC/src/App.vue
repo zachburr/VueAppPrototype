@@ -59,6 +59,7 @@ export default {
             "Concert notes"
         ));
     return{
+      newConcertId: null,
       currentUser: null,
       artistCollection: new ArtistCollection(),
       sampleCollection: new ArtistCollection([sampleA]),
@@ -75,8 +76,8 @@ export default {
       //removes the artist if they no longer have any concerts
       await this.artistCollection.removeEmptyArtist(artist);
     },
-    addConcert(concert) {
-      this.artistCollection.addConcertToArtist(concert);
+    async addConcert(concert) {
+      this.newConcertId = await this.artistCollection.addConcertToArtist(concert);
     },
     async saveConcertEdit(concert, editedConcert) {
       //updates the concert's date and venue
@@ -140,6 +141,11 @@ export default {
       console.log('access requested');
       this.$refs.accessModal.open();
     },
+    clearAnimation(concertId) {
+      if (this.newConcertId === concertId) {
+        this.newConcertId = null;
+      }
+    },
 
   },
   computed: {
@@ -200,46 +206,30 @@ export default {
   <body data-bs-theme="dark" id="app">
   <!--Page header-->
   <header class="">
-    <div class="container-lg">
-      <!--page title-->
-      <div class="p-2">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
-
-          <div class="d-flex align-items-center justify-content-center justify-content-md-start logo">
-            <img class="img-fluid" src="/img/MoshpitVault.png"
-                 alt="Concert Log Logo">
-            <h1 class="text-white ps-2 ps-md-4 text-nowrap">
-              Moshpit Vault
-            </h1>
-          </div>
-
-          <!--authentication-->
-          <!--if there is no current user show the login button if there is show the user and log out-->
-          <div class="d-flex align-items-center justify-content-center justify-content-md-end flex-shrink-0">
-            <button v-if="!currentUser" class="btn btn-primary" @click="login">
-              Sign in with Google
-            </button>
-
-            <span v-else class="text-white">
-              <img v-if="currentUser.photoURL"
-                   :src="currentUser.photoURL"
-                   alt="Profile picture"
-                   class="rounded-circle me-2"
-                   width="30"
-                   height="30">
-            {{ currentUser.displayName }}
-            <button class="btn btn-primary ms-3" @click="logout">
-              Sign Out
-            </button>
-          </span>
-          </div>
+    <nav class="navbar navbar-expand-xl">
+      <div class="container-lg">
+        <!--page title-->
+        <div class="navbar-brand d-flex align-items-center logo mb-0">
+          <img class="img-fluid" src="/img/MoshpitVault.png"
+               alt="Concert Log Logo">
+          <h1 class="text-white ps-2 ps-md-4 text-nowrap">
+            Moshpit Vault
+          </h1>
         </div>
-      </div>
-
-      <!--page tabs-->
-      <div class="">
-        <nav class="">
-          <ul class="nav nav-pills mb-2" id="pills-tab" role="tablist">
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <!--authentication-->
+        <!--if there is no current user show the login button if there is show the user and log out-->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+          <!--page tabs-->
+          <ul class="navbar-nav nav-pills mx-xl-auto" id="pills-tab" role="tablist">
             <li class="nav-item" role="presentation">
               <RouterLink to="/" class="nav-link" exact-active-class="active">
                 Home
@@ -258,12 +248,30 @@ export default {
               </RouterLink>
             </li>
           </ul>
-        </nav>
+          <div class="d-flex align-items-center justify-content-center justify-content-xl-end flex-shrink-0 ms-xl-4 mt-3 mt-xl-0">
+            <button v-if="!currentUser" class="btn btn-primary" @click="login">
+              Sign in with Google
+            </button>
+
+            <span v-else class="text-white">
+              <img v-if="currentUser.photoURL"
+                   :src="currentUser.photoURL"
+                   alt="Profile picture"
+                   class="rounded-circle me-2"
+                   width="30"
+                   height="30">
+            {{ currentUser.displayName }}
+            <button class="btn btn-primary ms-3" @click="logout">
+              Sign Out
+            </button>
+          </span>
+          </div>
       </div>
-    </div>
+      </div>
+    </nav>
   </header>
   <div class="picture-background">
-    <main class="container-lg py-4">
+    <main class="container-lg py-4 px-0 px-md-4">
       <div >
         <div>
           <!--Page tabs-->
@@ -280,6 +288,7 @@ export default {
                     :is-sample-data="isSampleData"
                     :is-signed-in="!!currentUser"
                     :user-collection="artistCollection"
+                    :new-concert-id="newConcertId"
                     @add-concert="addConcert"
                     @delete-concert="removeConcert"
                     @edit-concert="saveConcertEdit"
@@ -289,6 +298,7 @@ export default {
                     @save-info="saveInfo"
                     @save-rating="saveRating"
                     @request-access="openAccessModal"
+                    @animation-complete="clearAnimation"
                 />
               </Transition>
             </RouterView>
@@ -344,10 +354,12 @@ export default {
 header {
   border-bottom: 1px solid $primary;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 1);
-  .logo{
-    width: 75px;
-    height: auto;
 
+  .logo {
+    img {
+      width: 75px;
+      height: auto;
+    }
   }
   ul {
     justify-content: center;

@@ -35,27 +35,15 @@ export default {
       </div>
     </div>
 
-    <transition-group name="artist">
+
     <ArtistCard
         v-for="artist in filteredArtists"
         :key="artist.id"
         :artist="artist" />
-    </transition-group>
   </div>
 </template>
 
 <style scoped>
-.artist-enter-active,
-.artist-leave-active,
-.artist-move {
-  transition: all 1s ease;
-}
-
-.artist-enter-from,
-.artist-leave-to {
-  opacity: 0;
-  transform: translateX(500px);
-}
 .artist-list {
   padding-top: 10px;
 }

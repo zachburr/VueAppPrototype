@@ -18,6 +18,7 @@ export default {
     artists: {type: Array, required: true },
     artistCollection: {type: Object, required: true },
     isSampleData: { type: Boolean, default: false },
+    newConcertId: { type: String, default: null },
   },
   emits: ["save-setlist", "save-photos", "save-videos", "save-info", "edit-concert", "delete-concert", "save-rating", "request-access"],
   computed: {
@@ -87,6 +88,7 @@ export default {
         :artists="artists"
         :artist-collection="artistCollection"
         :is-sample-data="isSampleData"
+        :class="{'animate__animated animate__fadeInRight': concert.id === newConcertId}"
         @delete-concert="concert => $emit('delete-concert', concert)"
         @edit-concert="(concert, edited) => $emit('edit-concert', concert, edited)"
         @save-setlist="(concert, setlist) => $emit('save-setlist', concert, setlist)"
@@ -95,6 +97,7 @@ export default {
         @save-info="(concert, info) => $emit('save-info', concert, info)"
         @save-rating="(concert, rating) => $emit('save-rating', concert, rating)"
         @request-access="$emit('request-access')"
+        @animationend.self="$emit('animation-complete', concert.id)"
     />
     </TransitionGroup>
 
@@ -108,6 +111,7 @@ export default {
           :artists="artists"
           :artist-collection="artistCollection"
           :is-sample-data="isSampleData"
+          :class="{'animate__animated animate__fadeInRight': concert.id === newConcertId}"
           @delete-concert="concert => $emit('delete-concert', concert)"
           @edit-concert="(concert, edited) => $emit('edit-concert', concert, edited)"
           @save-setlist="(concert, setlist) => $emit('save-setlist', concert, setlist)"
@@ -116,6 +120,7 @@ export default {
           @save-info="(concert, info) => $emit('save-info', concert, info)"
           @save-rating="(concert, rating) => $emit('save-rating', concert, rating)"
           @request-access="$emit('request-access')"
+          @animationend.self="$emit('animation-complete', concert.id)"
       />
       </TransitionGroup>
     </div>
