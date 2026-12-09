@@ -65,14 +65,16 @@ export default {
           Remove
         </button>
       </div>
-      <div class="pt-2">
-        <button type="button" class="btn btn-outline-primary" @click="addPhoto">
+      <div class="col-6 col-md-2 pt-2">
+        <button type="button" class="btn btn-outline-primary w-100" @click="addPhoto">
           <i class="bi bi-plus-lg"></i>
           Add a Photo
         </button>
       </div>
-      <div class="pt-2">
-        <button type="button" class="btn btn-primary" @click="savePhotosEdit">
+    </div>
+    <div class="row">
+      <div class="col-6 col-md-2 pt-2">
+        <button type="button" class="btn btn-primary w-100" @click="savePhotosEdit">
           Confirm Photos
         </button>
       </div>

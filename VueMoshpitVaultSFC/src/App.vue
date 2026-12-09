@@ -180,30 +180,13 @@ export default {
         this.artistCollection.startListening();
       }
     });
-
-    // if (localStorage.getItem('concerts')){
-    //   this.concerts = JSON.parse(localStorage.getItem('concerts'))
-    // }
-  },
-
-  // watch:   calls the function if the value changes
-  // https://travishorn.com/add-localstorage-to-your-vue-app-in-2-lines-of-code-56eb2c9f371b
-  watch: {
-    // concerts : {
-    //   handler: function () {
-    //     localStorage.setItem('concerts', JSON.stringify(this.concerts))
-    //   },
-    //   deep: true, //also watch objects inside array
-    // },
-
-
   },
 
 }
 </script>
 
 <template>
-  <body data-bs-theme="dark" id="app">
+  <body data-bs-theme="dark" id="app" class="d-flex flex-column min-vh-100">
   <!--Page header-->
   <header class="">
     <nav class="navbar navbar-expand-xl">
@@ -250,7 +233,7 @@ export default {
           </ul>
           <div class="d-flex align-items-center justify-content-center justify-content-xl-end flex-shrink-0 ms-xl-4 mt-3 mt-xl-0">
             <button v-if="!currentUser" class="btn btn-primary" @click="login">
-              Sign in with Google
+              <i class="bi bi-google me-2"></i>Sign in with Google
             </button>
 
             <span v-else class="text-white">
@@ -259,10 +242,11 @@ export default {
                    alt="Profile picture"
                    class="rounded-circle me-2"
                    width="30"
-                   height="30">
+                   height="30"
+                   >
             {{ currentUser.displayName }}
             <button class="btn btn-primary ms-3" @click="logout">
-              Sign Out
+              <i class="bi bi-box-arrow-right me-2"></i>Sign Out
             </button>
           </span>
           </div>
@@ -270,7 +254,7 @@ export default {
       </div>
     </nav>
   </header>
-  <div class="picture-background">
+  <div class="picture-background flex-grow-1">
     <main class="container-lg py-4 px-0 px-md-4">
       <div >
         <div>
@@ -398,7 +382,16 @@ main {
   background-attachment: fixed;
   padding-block: 1rem;
 }
-
+@media (max-width: 767px) {
+  .picture-background {
+    background-image: none;
+  }
+  main {
+    box-shadow: none;
+    border-radius: 0;
+    margin: 0;
+  }
+}
 
 footer{
   border-top: 1px solid $primary;
